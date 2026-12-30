@@ -60,6 +60,31 @@ L'idée étant que ces méthodes de l'interface lèvent une exception (Transacti
 
 Question "Par quoi remplacer un switch dans du code ?" (pour diverse raisons : assurer maintenabilité, lisibilité...), en l'occurence le Design Pattern / Patron de Conception 'Command' ('Strategy' peut fonctionner aussi). La réponse consiste plus dans la façon de faire que dans la dénomination. 
 
+### Questions d'entretien en Python
+
+On peut reprendre le même FizzBuzz à trois niveaux. Demander d'abord au candidat de prévoir le résultat, puis de vérifier son raisonnement dans l'interpréteur.
+
+```python
+regles = [(3, "fizz"), (5, "buzz")]
+
+def fizzbuzz(n, regles):
+    mots = "".join(mot for diviseur, mot in regles if n % diviseur == 0)
+    return mots or str(n)
+```
+
+* **Débutant.** Que renvoie `[fizzbuzz(n, regles) for n in (2, 3, 5, 15)]` ? Que change l'inversion de l'ordre des règles pour 15 ?
+* **Intermédiaire.** On écrit `resultats = (fizzbuzz(n, regles) for n in range(14, 17))`. Que donnent, dans l'ordre, `next(resultats)`, `list(resultats)` et un second `list(resultats)` ?
+* **Avancé.** On remplace la liste de règles par `source = iter(regles)`. Pourquoi `[fizzbuzz(n, source) for n in (3, 15)]` ne donne-t-il plus le résultat attendu ? Comment traiter un flux de nombres sans le charger en mémoire si les règles sont peu nombreuses et fixes ?
+
+<details>
+<summary>Pistes pour la correction</summary>
+
+* On obtient `["2", "fizz", "buzz", "fizzbuzz"]`. Les mots sont concaténés dans l'ordre des règles. En les inversant, on obtient `"buzzfizz"` pour 15.
+* On obtient successivement `"14"`, `["fizzbuzz", "16"]` et `[]`. Le premier appel à `list` consomme tout ce qui reste du générateur.
+* On obtient `["fizz", "15"]`. Dès le premier nombre, `join` parcourt toutes les règles, même celles qui ne s'appliquent pas. On peut faire `regles = tuple(source)` une seule fois **avant** de traiter le premier nombre, puis produire les résultats un à un avec `(fizzbuzz(n, regles) for n in nombres)`.
+
+</details>
+
 ## Quelques autres Coding Games vus
 
 Dans le même ordre d'idée que le CyberFizzBuzz : l'objectif est ici de mesurer la réflexion et éventuellement de connaître la rapidité de résolution de l'exercice, mais surtout de voir le degré de connaissance du langage de programmation par la personne qui passe le test. 
